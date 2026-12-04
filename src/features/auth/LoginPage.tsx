@@ -17,6 +17,9 @@ const schema = z.object({
   password: z.string().min(1, 'Password is required'),
 })
 
+const DEMO_EMAIL = 'admin@demo.io'
+const DEMO_PASSWORD = 'Password123!'
+
 type LoginForm = z.infer<typeof schema>
 
 function errorMessage(error: unknown): string {
@@ -36,10 +39,16 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginForm>({ resolver: zodResolver(schema) })
 
   const redirectTo = (location.state as { from?: string })?.from ?? '/'
+
+  const fillDemoCredentials = () => {
+    setValue('email', DEMO_EMAIL, { shouldValidate: true })
+    setValue('password', DEMO_PASSWORD, { shouldValidate: true })
+  }
 
   const onSubmit = (values: LoginForm) => {
     loginMutation.mutate(values, {
@@ -56,6 +65,20 @@ export default function LoginPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="text-sm text-muted-foreground">Welcome back — let’s get to work.</p>
+      </div>
+
+      <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-xs">
+            <p className="font-medium text-foreground">Try the live demo</p>
+            <p className="text-muted-foreground">
+              {DEMO_EMAIL} · {DEMO_PASSWORD}
+            </p>
+          </div>
+          <Button type="button" variant="outline" size="sm" onClick={fillDemoCredentials}>
+            Use demo
+          </Button>
+        </div>
       </div>
 
       <SocialButtons />
@@ -97,7 +120,6 @@ export default function LoginPage() {
           Start your 20-day trial
         </Link>
       </p>
-      <p className="mt-2 text-xs text-muted-foreground">Demo — admin@demo.io / Password123!</p>
     </AuthLayout>
   )
 }
